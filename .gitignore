@@ -1,0 +1,13 @@
+# macOS artifacts
+.DS_Store
+
+# Python virtual environments
+.venv/
+
+# Bytecode
+__pycache__/
+*.pyc
+
+# Environment files
+.env
+

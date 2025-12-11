@@ -27,12 +27,6 @@ class Config:
     AWS_CONNECT_SOURCE_PHONE_NUMBER: str = os.getenv("AWS_CONNECT_SOURCE_PHONE_NUMBER", "")
     AWS_CONNECT_QUEUE_ID: str = os.getenv("AWS_CONNECT_QUEUE_ID", "")
 
-    # Lex + Lambda bridge (for Connect orchestration with Nova 2 Sonic)
-    LEX_BOT_ID: str = os.getenv("LEX_BOT_ID", "")
-    LEX_BOT_ALIAS_ID: str = os.getenv("LEX_BOT_ALIAS_ID", "")
-    LEX_BOT_LOCALE_ID: str = os.getenv("LEX_BOT_LOCALE_ID", "en_US")
-    LEX_LAMBDA_FUNCTION_NAME: str = os.getenv("LEX_LAMBDA_FUNCTION_NAME", "")
-
     def validate_connect_config(self) -> None:
         """
         Ensure the critical AWS Connect configuration is present.

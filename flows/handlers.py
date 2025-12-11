@@ -12,7 +12,6 @@ from typing import Any, Dict, Optional
 
 from services.aws_connect import AWSConnectService
 from services.ai_services import ai_services
-from services.lex_lambda_bridge import LexLambdaBridge
 
 logger = logging.getLogger(__name__)
 
@@ -21,8 +20,6 @@ flow_state: Dict[str, Any] = {}
 
 # Initialize AWS Connect client once
 connect_service = AWSConnectService()
-# Initialize Lex-Lambda bridge for Bedrock (Nova 2 Sonic) handoff
-lex_bridge = LexLambdaBridge()
 
 
 def verify_patient_identity_handler(first_name: str, last_name: str, date_of_birth: str, **kwargs) -> Dict[str, Any]:
@@ -132,23 +129,6 @@ def save_appointment_reason_handler(appointment_reason: str, **kwargs) -> Dict[s
     return {"status": "saved", "reason": appointment_reason}
 
 
-def invoke_bedrock_via_lex_bridge_handler(user_input: str, **kwargs) -> Dict[str, Any]:
-    """
-    Use Lex + Lambda to reach Bedrock Nova 2 Sonic and return the response payload.
-    """
-    logger.info("Invoking Lex bridge for Bedrock", extra={"user_input": user_input})
-    session_attributes = flow_state.get("lex_session_attributes", {})
-    response = lex_bridge.invoke(user_input=user_input, session_attributes=session_attributes)
-    # Persist updated session attributes for future turns
-    if "sessionAttributes" in response:
-        flow_state["lex_session_attributes"] = response["sessionAttributes"]
-    return {
-        "status": "ok",
-        "messages": response.get("messages", []),
-        "agent_done": response.get("agent_done", False),
-    }
-
-
 def end_call_handler(**kwargs) -> Dict[str, Any]:
     logger.info("Ending call")
     return {"status": "ended"}
@@ -170,6 +150,5 @@ def setup_flow_handlers() -> Dict[str, Any]:
         "handle_off_topic_query": handle_off_topic_handler,
         "save_appointment_reason": save_appointment_reason_handler,
         "end_call": end_call_handler,
-        "invoke_bedrock_via_lex_bridge": invoke_bedrock_via_lex_bridge_handler,
     }
 
